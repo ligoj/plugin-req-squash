@@ -3,8 +3,6 @@
  */
 package org.ligoj.app.plugin.squash;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.NewCookie;
@@ -25,8 +23,9 @@ import org.ligoj.bootstrap.core.curl.CurlRequest;
 import org.ligoj.bootstrap.core.validation.ValidationJsonException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -82,12 +81,12 @@ public class SquashPluginResource extends AbstractToolPluginResource implements 
 	public static final String PARAMETER_PROJECT = KEY + ":project";
 
 	/**
-	 * Web site URL
+	 * Website URL
 	 */
 	public static final String PARAMETER_URL = KEY + ":url";
 
 	@Override
-	public void link(final int subscription) throws IOException {
+	public void link(final int subscription) {
 		final Map<String, String> parameters = subscriptionResource.getParameters(subscription);
 
 		// Validate the project settings
@@ -99,9 +98,8 @@ public class SquashPluginResource extends AbstractToolPluginResource implements 
 	 *
 	 * @param parameters the project parameters.
 	 * @return project details.
-	 * @throws IOException When the Squash TM content cannot be parsed.
 	 */
-	protected SquashProject validateProject(final Map<String, String> parameters) throws IOException {
+	protected SquashProject validateProject(final Map<String, String> parameters) {
 		// Get project's configuration
 		final int id = Integer.parseInt(ObjectUtils.getIfNull(parameters.get(PARAMETER_PROJECT), "0"));
 		final SquashProject result = getProject(parameters, id);
@@ -233,9 +231,8 @@ public class SquashPluginResource extends AbstractToolPluginResource implements 
 	 *
 	 * @param parameters The subscription parameters.
 	 * @return The resource content.
-	 * @throws IOException When the Squash TM content cannot be parsed.
 	 */
-	protected List<SquashProject> getProjects(final Map<String, String> parameters) throws IOException {
+	protected List<SquashProject> getProjects(final Map<String, String> parameters) {
 		return getProjectsDataTables(parameters, null);
 	}
 
@@ -245,10 +242,8 @@ public class SquashPluginResource extends AbstractToolPluginResource implements 
 	 * @param parameters The subscription parameters.
 	 * @param criteria   The criteria (plain text) for the lookup.
 	 * @return The resource content.
-	 * @throws IOException When the Squash TM content cannot be parsed.
 	 */
-	protected List<SquashProject> getProjectsDataTables(final Map<String, String> parameters, final String criteria)
-			throws IOException {
+	protected List<SquashProject> getProjectsDataTables(final Map<String, String> parameters, final String criteria) {
 		return new ObjectMapper().readValue(
 				StringUtils.defaultIfEmpty(getResource(parameters,
 								"generic-projects?sEcho=4&iDisplayStart=0&iDisplayLength=100000"
@@ -263,9 +258,8 @@ public class SquashPluginResource extends AbstractToolPluginResource implements 
 	 * @param parameters The subscription parameters.
 	 * @param id         The Squash TM project identifier.
 	 * @return The resource content.
-	 * @throws IOException When the Squash TM content cannot be parsed.
 	 */
-	protected SquashProject getProject(final Map<String, String> parameters, final int id) throws IOException {
+	protected SquashProject getProject(final Map<String, String> parameters, final int id) {
 		return getProjects(parameters).stream().filter(project -> project.getId().equals(id)).findFirst().orElse(null);
 	}
 
@@ -276,13 +270,12 @@ public class SquashPluginResource extends AbstractToolPluginResource implements 
 	 * @param node     the node to be tested with given parameters.
 	 * @param criteria the search criteria.
 	 * @return project names matching the criteria.
-	 * @throws IOException When the Squash TM content cannot be parsed.
 	 */
 	@GET
 	@Path("{node}/{criteria}")
 	@Consumes(MediaType.APPLICATION_JSON)
 	public List<SquashProject> findAllByName(@PathParam("node") final String node,
-			@PathParam("criteria") final String criteria) throws IOException {
+			@PathParam("criteria") final String criteria) {
 
 		// Prepare the context, an ordered set of projects
 		final Map<String, String> parameters = pvResource.getNodeParameters(node);
@@ -297,7 +290,7 @@ public class SquashPluginResource extends AbstractToolPluginResource implements 
 	}
 
 	@Override
-	public String getLastVersion() throws IOException {
+	public String getLastVersion() {
 		try (CurlProcessor curl = new CurlProcessor()) {
 			final String tagsAsJson = curl.get(publicServer
 							+ "/2.0/repositories/nx/squashtest-tm/refs/tags?pagelen=1&q=name~%22squash-tm-%22&sort=-target.date",
@@ -311,7 +304,7 @@ public class SquashPluginResource extends AbstractToolPluginResource implements 
 	}
 
 	@Override
-	public SubscriptionStatusWithData checkSubscriptionStatus(final Map<String, String> parameters) throws IOException {
+	public SubscriptionStatusWithData checkSubscriptionStatus(final Map<String, String> parameters) {
 		final SubscriptionStatusWithData nodeStatusWithData = new SubscriptionStatusWithData();
 		nodeStatusWithData.put("project", validateProject(parameters));
 		return nodeStatusWithData;

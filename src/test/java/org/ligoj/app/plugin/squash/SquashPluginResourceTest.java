@@ -87,7 +87,7 @@ public class SquashPluginResourceTest extends AbstractServerTest {
 	}
 
 	@Test
-	void getLastVersion() throws Exception {
+	void getLastVersion() {
 		Assertions.assertTrue(resource.getLastVersion().length() > 4);
 	}
 
